@@ -1,0 +1,6 @@
+{
+  "name": "Cadence — Task & Notification Management",
+  "description": "Role-based task assignment, intern progress tracking, work review, and real-time notification management system powered by React, Express, MongoDB, JWT, and Socket.io.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

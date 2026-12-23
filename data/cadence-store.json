@@ -1,0 +1,36 @@
+{
+  "users": [
+    {
+      "_id": "3c902510d7b627421c7fa913",
+      "name": "Admin",
+      "email": "admin.schoenen@gmail.com",
+      "passwordHash": "$2b$10$O49q/AMM/TZZI0it/bqjcOV6cemhC0KdgqN9uWgMVVRpa4gZ3tvMO",
+      "role": "admin",
+      "department": "Operations",
+      "title": "Program Administrator",
+      "avatarUrl": "",
+      "isActive": true,
+      "lastActiveAt": "2026-12-22T05:14:11.234Z",
+      "createdAt": "2026-12-22T05:11:09.989Z",
+      "updatedAt": "2026-12-22T05:14:11.234Z",
+      "internCode": "ADM-001",
+      "collegeName": "",
+      "dateOfJoining": "2026-12-22T05:11:09.989Z",
+      "phone": "",
+      "accountActivated": true,
+      "notificationPrefs": {
+        "emailOnTaskAssigned": true,
+        "emailOnUpdates": true,
+        "emailOnDeadlines": true,
+        "inAppEnabled": true
+      }
+    }
+  ],
+  "tasks": [],
+  "taskHistory": [],
+  "notifications": [],
+  "announcements": [],
+  "emailLogs": [],
+  "invitations": [],
+  "authTokens": []
+}
