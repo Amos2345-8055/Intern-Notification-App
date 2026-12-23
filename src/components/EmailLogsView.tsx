@@ -15,9 +15,17 @@ const KIND_LABEL: Record<EmailLogKind, string> = {
   invitation: 'Invitation',
 };
 
+const PROVIDER_LABEL: Record<string, string> = {
+  gmail_api: 'Gmail API (HTTPS)',
+  webhook: 'Gmail HTTPS Relay',
+  resend: 'Resend API (HTTPS)',
+  smtp: 'Gmail SMTP',
+};
+
 export function EmailLogsView() {
   const [logs, setLogs] = useState<EmailLogItem[]>([]);
   const [smtpConfigured, setSmtpConfigured] = useState(false);
+  const [emailProvider, setEmailProvider] = useState<string>('none');
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [kindFilter, setKindFilter] = useState('all');
@@ -33,11 +41,14 @@ export function EmailLogsView() {
       if (query.trim()) params.set('q', query.trim());
       if (kindFilter !== 'all') params.set('kind', kindFilter);
       if (statusFilter !== 'all') params.set('status', statusFilter);
-      const res = await apiRequest<{logs: EmailLogItem[]; smtpConfigured: boolean}>(
-        `/api/notifications/emails?${params.toString()}`,
-      );
+      const res = await apiRequest<{
+        logs: EmailLogItem[];
+        smtpConfigured: boolean;
+        emailProvider?: string;
+      }>(`/api/notifications/emails?${params.toString()}`);
       setLogs(res.logs);
       setSmtpConfigured(res.smtpConfigured);
+      setEmailProvider(res.emailProvider || 'none');
     } catch {
       // Keep current state
     } finally {
@@ -64,10 +75,10 @@ export function EmailLogsView() {
       if (res.deliveryStatus === 'sent_smtp') {
         setTestStatus(`Test email delivered to ${res.toEmail}.`);
       } else if (res.deliveryStatus === 'failed') {
-        setTestStatus(`SMTP error: ${res.errorMessage || 'Check Gmail App Password'}`);
+        setTestStatus(`Email error: ${res.errorMessage || 'Check your email configuration'}`);
       } else {
         setTestStatus(
-          `Test email logged for ${res.toEmail}. Add SMTP_USER and SMTP_PASS in Settings → Secrets for live Gmail delivery.`,
+          `Test email logged for ${res.toEmail}. Connect Gmail HTTPS Relay, Gmail API, or SMTP in your host environment settings for live delivery.`,
         );
       }
       await loadLogs();
@@ -77,6 +88,8 @@ export function EmailLogsView() {
       setSendingTest(false);
     }
   }
+
+  const activeProviderLabel = PROVIDER_LABEL[emailProvider] || 'Configured Mail Service';
 
   return (
     <div className="space-y-6">
@@ -106,10 +119,12 @@ export function EmailLogsView() {
         }`}
       >
         {smtpConfigured ? (
-          <p>Live SMTP email delivery is active. Every email below was dispatched via your configured mail server.</p>
+          <p>
+            Live email delivery is active via <strong>{activeProviderLabel}</strong>. Every email below was dispatched to the recipient&apos;s inbox.
+          </p>
         ) : (
           <p>
-            <strong>Preview mode:</strong> Emails are recorded here with full links and content. To deliver directly to Gmail inboxes, configure <code className="font-mono bg-white/70 px-1 rounded">SMTP_USER</code> and <code className="font-mono bg-white/70 px-1 rounded">SMTP_PASS</code> (16-character Google App Password) in <strong>Settings → Secrets</strong>.
+            <strong>Preview mode:</strong> Emails are recorded here with full links and content. For live Gmail delivery on free hosts (like Render Free), configure <code className="font-mono bg-white/70 px-1 rounded">EMAIL_WEBHOOK_URL</code> + <code className="font-mono bg-white/70 px-1 rounded">EMAIL_WEBHOOK_SECRET</code> (or Gmail API OAuth / Resend API). On AI Studio or paid hosts, <code className="font-mono bg-white/70 px-1 rounded">SMTP_USER</code> + <code className="font-mono bg-white/70 px-1 rounded">SMTP_PASS</code> also works.
           </p>
         )}
       </div>

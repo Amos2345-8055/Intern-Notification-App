@@ -59,12 +59,84 @@ export const SMTP_CONFIG = {
   secure: smtpSecure,
   user: smtpUser,
   pass: smtpPass,
-  from: (process.env.SMTP_FROM || smtpUser || 'no-reply@cadence-app.local').trim(),
+  from: (process.env.SMTP_FROM || process.env.EMAIL_FROM || smtpUser || 'no-reply@cadence-app.local').trim(),
 };
 
-export const IS_SMTP_CONFIGURED = Boolean(
+const rawWebhookUrl = (process.env.EMAIL_WEBHOOK_URL || '').trim();
+const webhookSecret = (process.env.EMAIL_WEBHOOK_SECRET || '').trim();
+
+export function isValidHttpsWebhookUrl(raw: string): boolean {
+  if (!raw) return false;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '0.0.0.0' ||
+      host === '::1' ||
+      host.endsWith('.local') ||
+      /^10\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+      /^169\.254\./.test(host)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const EMAIL_WEBHOOK_CONFIG = {
+  url: isValidHttpsWebhookUrl(rawWebhookUrl) ? rawWebhookUrl : '',
+  secret: webhookSecret,
+};
+
+export const GMAIL_API_CONFIG = {
+  clientId: (process.env.GMAIL_CLIENT_ID || '').trim(),
+  clientSecret: (process.env.GMAIL_CLIENT_SECRET || '').trim(),
+  refreshToken: (process.env.GMAIL_REFRESH_TOKEN || '').trim(),
+  user: (process.env.GMAIL_USER || process.env.EMAIL_FROM || smtpUser || '').trim(),
+};
+
+export const RESEND_CONFIG = {
+  apiKey: (process.env.RESEND_API_KEY || '').trim(),
+  from: (process.env.EMAIL_FROM || process.env.SMTP_FROM || smtpUser || '').trim(),
+};
+
+export type EmailProviderType = 'gmail_api' | 'webhook' | 'resend' | 'smtp' | 'none';
+
+export const IS_GMAIL_API_CONFIGURED = Boolean(
+  GMAIL_API_CONFIG.clientId && GMAIL_API_CONFIG.clientSecret && GMAIL_API_CONFIG.refreshToken,
+);
+
+export const IS_WEBHOOK_CONFIGURED = Boolean(
+  EMAIL_WEBHOOK_CONFIG.url && EMAIL_WEBHOOK_CONFIG.secret,
+);
+
+export const IS_RESEND_CONFIGURED = Boolean(RESEND_CONFIG.apiKey && RESEND_CONFIG.from);
+
+export const IS_RAW_SMTP_CONFIGURED = Boolean(
   SMTP_CONFIG.host && SMTP_CONFIG.user && SMTP_CONFIG.pass,
 );
+
+export const EMAIL_PROVIDER: EmailProviderType = IS_GMAIL_API_CONFIGURED
+  ? 'gmail_api'
+  : IS_WEBHOOK_CONFIGURED
+    ? 'webhook'
+    : IS_RESEND_CONFIGURED
+      ? 'resend'
+      : IS_RAW_SMTP_CONFIGURED
+        ? 'smtp'
+        : 'none';
+
+export const IS_EMAIL_CONFIGURED = EMAIL_PROVIDER !== 'none';
+
+// Kept for backward compatibility across API routes and UI flags.
+export const IS_SMTP_CONFIGURED = IS_EMAIL_CONFIGURED;
 
 export function getAppBaseUrl(req?: {
   headers?: Record<string, string | string[] | undefined>;

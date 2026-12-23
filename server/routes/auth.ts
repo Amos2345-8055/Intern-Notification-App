@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import {Router, type Request} from 'express';
 import {
   ADMIN_INITIAL_PASSWORD,
+  EMAIL_PROVIDER,
   IS_SMTP_CONFIGURED,
 } from '../config.ts';
 import {
@@ -62,6 +63,7 @@ authRouter.get('/bootstrap-status', async (_req, res) => {
       adminCount,
       storageMode: getStorageMode(),
       smtpConfigured: IS_SMTP_CONFIGURED,
+      emailProvider: EMAIL_PROVIDER,
     });
   } catch {
     res.status(500).json({error: 'Failed to check workspace status'});

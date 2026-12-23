@@ -1,6 +1,6 @@
 import {Router} from 'express';
 import {requireAuth, requireRole, type AuthedRequest} from '../auth.ts';
-import {IS_SMTP_CONFIGURED} from '../config.ts';
+import {EMAIL_PROVIDER, IS_SMTP_CONFIGURED} from '../config.ts';
 import {sendEmailNotification} from '../mailer.ts';
 import {db} from '../store.ts';
 
@@ -69,7 +69,7 @@ notificationsRouter.get('/emails', requireRole('admin'), async (req: AuthedReque
           l.subject.toLowerCase().includes(q),
       );
     }
-    res.json({logs, smtpConfigured: IS_SMTP_CONFIGURED});
+    res.json({logs, smtpConfigured: IS_SMTP_CONFIGURED, emailProvider: EMAIL_PROVIDER});
   } catch (err) {
     console.error('Email logs error:', err);
     res.status(500).json({error: 'Failed to load email logs'});
@@ -100,6 +100,7 @@ notificationsRouter.post('/test-email', requireRole('admin'), async (req: Authed
       deliveryStatus: result.deliveryStatus,
       errorMessage: result.errorMessage,
       smtpConfigured: IS_SMTP_CONFIGURED,
+      emailProvider: EMAIL_PROVIDER,
     });
   } catch (err) {
     console.error('Test email error:', err);
